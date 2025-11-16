@@ -1,0 +1,111 @@
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    role ENUM('admin', 'staff', 'patient') NOT NULL DEFAULT 'patient',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE patients (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    gender ENUM('male','female','other'),
+    date_of_birth DATE,
+    phone VARCHAR(20),
+    address TEXT,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+
+CREATE TABLE vaccines (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    description TEXT,
+    doses_required INT DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+
+CREATE TABLE vaccination_records (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    appointment_id INT NOT NULL,
+    patient_id INT NOT NULL,
+    vaccine_id INT NOT NULL,
+    center_id INT NOT NULL,
+    dose_number INT NOT NULL,
+    vaccinated_on DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE CASCADE,
+    FOREIGN KEY (patient_id) REFERENCES patients(id),
+    FOREIGN KEY (vaccine_id) REFERENCES vaccines(id),
+    FOREIGN KEY (center_id) REFERENCES centers(id)
+);
+
+
+
+
+
+CREATE TABLE appointments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT NOT NULL,
+    vaccine_id INT NOT NULL,
+    center_id INT,
+    appointment_date DATETIME NOT NULL,
+    status ENUM('booked','confirmed','completed','cancelled') 
+        DEFAULT 'booked',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    note TEXT,
+    dose_no INT DEFAULT 1,
+
+    FOREIGN KEY (patient_id) REFERENCES patients(id),
+    FOREIGN KEY (vaccine_id) REFERENCES vaccines(id),
+    FOREIGN KEY (center_id) REFERENCES centers(id)
+);
+
+
+CREATE TABLE audit_logs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    action VARCHAR(255),
+    meta TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+CREATE TABLE centers (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(150),
+    address VARCHAR(255)
+);
+
+
+CREATE TABLE feedback (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    message TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status VARCHAR(20) DEFAULT 'open',
+    admin_reply TEXT,
+    type VARCHAR(50) DEFAULT 'feedback',
+    appointment_id INT,
+    center_id INT,
+    rating INT DEFAULT 5,
+    attachment_path VARCHAR(255),
+    
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (appointment_id) REFERENCES appointments(id),
+    FOREIGN KEY (center_id) REFERENCES centers(id)
+);
+
+
+CREATE TABLE inventory (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    vaccine_id INT NOT NULL,
+    quantity INT DEFAULT 0,
+    batch_no VARCHAR(100),
+    expiry_date DATE,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP 
+                ON UPDATE CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (vaccine_id) REFERENCES vaccines(id)
+);
